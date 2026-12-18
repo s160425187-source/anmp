@@ -1,17 +1,20 @@
 package com.mchzainuri.anmp.model
-import java.io.Serializable
 
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "habit")
 data class Habit(
-    val id: Int,
-    val name: String,
-    val description: String,
+    @PrimaryKey(autoGenerate = true)
+    var id: Int = 0,
+    var name: String = "",
+    var description: String = "",
     var currentProgress: Int = 0,
-    val goal: Int,
-    val unit: String,
-    val iconResId: Int
-) : Serializable
-{
-
+    var goal: Int = 1,
+    var unit: String = "",
+    var iconResId: Int = 0,
+    var username: String = ""
+) {
     val isCompleted: Boolean
         get() = currentProgress >= goal
 }

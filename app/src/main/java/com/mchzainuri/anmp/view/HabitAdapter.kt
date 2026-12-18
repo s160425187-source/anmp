@@ -9,9 +9,14 @@ import com.mchzainuri.anmp.R
 import com.mchzainuri.anmp.databinding.ItemHabitCardBinding
 import com.mchzainuri.anmp.model.Habit
 
+interface HabitClickListener {
+    fun onProgressChange(habit: Habit, delta: Int)
+    fun onTitleClick(habit: Habit)
+}
+
 class HabitAdapter(
     private var habits: List<Habit>,
-    private val onProgressChange: (id: Int, delta: Int) -> Unit
+    private val listener: HabitClickListener
 ) : RecyclerView.Adapter<HabitAdapter.HabitViewHolder>() {
 
     inner class HabitViewHolder(val binding: ItemHabitCardBinding) :
@@ -27,34 +32,20 @@ class HabitAdapter(
     override fun onBindViewHolder(holder: HabitViewHolder, position: Int) {
         val item = habits[position]
         with(holder.binding) {
-            tvHabitTitle.text = item.name
-            tvHabitDesc.text = item.description
-            tvProgressText.text = "${item.currentProgress} / ${item.goal} ${item.unit}"
+            habit = item
+            listener = this@HabitAdapter.listener
+
+            // Atur ikon dan warna dinamis
             imgIcon.setImageResource(item.iconResId)
-
-            progressBar.max = item.goal
-            progressBar.progress = item.currentProgress
-
             if (item.isCompleted) {
-                tvStatus.text = "Completed"
                 tvStatus.setBackgroundResource(R.drawable.bg_status_completed)
-                progressBar.progressTintList = ColorStateList.valueOf(
-                    Color.parseColor("#4CAF50") // Warna Hijau saat selesai
-                )
-                btnPlus.isEnabled = false
+                progressBar.progressTintList = ColorStateList.valueOf(Color.parseColor("#4CAF50"))
             } else {
-                tvStatus.text = "In Progress"
                 tvStatus.setBackgroundResource(R.drawable.bg_status_in_progress)
-                progressBar.progressTintList = ColorStateList.valueOf(
-                    Color.parseColor("#6200EE") // Warna Ungu saat berlangsung
-                )
-                btnPlus.isEnabled = true
+                progressBar.progressTintList = ColorStateList.valueOf(Color.parseColor("#6200EE"))
             }
 
-            btnMinus.isEnabled = item.currentProgress > 0
-
-            btnPlus.setOnClickListener { onProgressChange(item.id, 1) }
-            btnMinus.setOnClickListener { onProgressChange(item.id, -1) }
+            executePendingBindings()
         }
     }
 

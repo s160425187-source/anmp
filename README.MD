@@ -1,42 +1,54 @@
-# Habit Tracker App - ANMP
+# Habit Tracker App - ANMP (UAS)
 
-Aplikasi pencatat kebiasaan (*Habit Tracker*) berbasis Android yang dibangun menggunakan bahasa **Kotlin**, menerapkan arsitektur **MVVM (Model-View-ViewModel)**, dan dilengkapi dengan fitur **Data Persistence (File I/O)** secara permanen untuk *multi-user*.
+Aplikasi pencatat kebiasaan (*Habit Tracker*) berbasis Android yang dibangun menggunakan **Kotlin**, menerapkan arsitektur **MVVM (Model-View-ViewModel)**, **Room Persistence Library**, **Data Binding**, dan **Jetpack Navigation Component**.
 
 ---
 
 ## 🚀 Fitur Utama
-- **Multi-User Isolation**: Setiap pengguna memiliki penyimpanan data kebiasaan yang terpisah berdasarkan *username* saat *login*.
-- **Permanent Data Persistence**: Data *habit* dan progres tersimpan secara permanen di *Internal Storage* perangkat menggunakan `java.io` (*Object Serialization*), sehingga data tidak hilang meskipun aplikasi ditutup.
-- **Habit Management**: Menambahkan kebiasaan baru dan memperbarui progres harian secara interaktif.
-- **Jetpack Navigation**: Transisi dan navigasi halaman yang rapi menggunakan Android Jetpack Navigation Component.
+- **Autentikasi, Auto-Login & Logout**:
+    - Validasi *login* menggunakan database lokal Room (akun default: `student` / `123`).
+    - **Auto-Login** berbasis `SharedPreferences` sehingga sesi pengguna tetap aktif meskipun aplikasi ditutup paksa (*force close*).
+    - Tombol **Logout** di halaman Dashboard untuk menghapus sesi dan kembali ke halaman Login dengan membersihkan *back stack*.
+- **Dashboard & Pelacakan Progres (Data Binding)**:
+    - Menampilkan daftar *habit* menggunakan `RecyclerView` dengan **Attribute Binding** dan **Listener Binding**.
+    - Tombol `+` dan `-` untuk memperbarui progres secara langsung dan menyimpannya ke Room Database.
+    - Status otomatis berubah dari **In Progress** (ungu) menjadi **Completed** (hijau) saat target tercapai.
+- **Create Habit**: Menambahkan kebiasaan baru lengkap dengan nama, deskripsi, target (*goal*), satuan (*unit*), dan pilihan ikon (*Water, Fitness, Read, Meditation*).
+- **Edit Habit (Two-Way Data Binding)**:
+    - Klik judul *habit* di Dashboard untuk membuka halaman **Update Habit** menggunakan **Navigation Safe Args** (`habitId`).
+    - Menerapkan **Two-Way Data Binding** (`@={...}`) dan `@InverseMethod` (`Converter.kt`) untuk mengedit data secara langsung dan menyimpannya kembali ke database.
 
 ---
 
 ## 🛠️ Tech Stack & Arsitektur
 - **Bahasa**: Kotlin
 - **Arsitektur**: MVVM (Model-View-ViewModel)
-- **State & UI**: `LiveData`, `AndroidViewModel`, ViewBinding
-- **Penyimpanan Data**: Internal Storage / File I/O (`java.io.FileInputStream`, `java.io.FileOutputStream`, `ObjectInputStream`, `ObjectOutputStream`)
-- **Navigasi**: Android Jetpack Navigation Component (`nav_graph.xml`)
-- **Compatibility**: Tanpa *library* eksternal tambahan (seperti Gson/Room) sesuai batasan tugas akademik.
+- **Database Lokal**: Room Persistence Library (`2.7.1`) — Entitas `User` & `Habit`
+- **State & UI**: `LiveData`, `AndroidViewModel`, Material Design, View Binding & Data Binding (One-Way, Two-Way, Listener Binding)
+- **Session Management**: `SharedPreferences`
+- **Navigasi**: Android Jetpack Navigation Component (`nav_graph.xml`) & Safe Args
 
 ---
 
 ## 📁 Struktur Proyek
 
-* **`com.mchzainuri.anmp`**
-    * **`model/`**
-        * `Habit.kt` - Data model (`Serializable`)
-        * `HabitRepository.kt` - Pengelolaan data & File I/O per user
-    * **`viewmodel/`**
-        * `HabitViewModel.kt` - `AndroidViewModel` untuk menjembatani Context & LiveData
-    * **`view/`**
-        * `MainActivity.kt`
-        * `LoginFragment.kt`
-        * `DashboardFragment.kt`
-        * `CreateHabitFragment.kt`
-        * `GameFragment.kt`
-        * `HabitAdapter.kt`
+- **`com.mchzainuri.anmp`**
+    - **`model/`**
+        - `Converter.kt` - Konversi `Int` ↔ `String` untuk Two-Way Data Binding
+        - `Habit.kt` - Entity Room untuk data habit
+        - `HabitDao.kt` - Query CRUD tabel habit
+        - `HabitDatabase.kt` - Konfigurasi Room Database
+        - `User.kt` - Entity Room untuk data user
+        - `UserDao.kt` - Query autentikasi user
+    - **`viewmodel/`**
+        - `HabitViewModel.kt` - Logika bisnis, operasi Room, & sesi `SharedPreferences`
+    - **`view/`**
+        - `MainActivity.kt`
+        - `LoginFragment.kt`
+        - `DashboardFragment.kt`
+        - `CreateHabitFragment.kt`
+        - `EditHabitFragment.kt`
+        - `HabitAdapter.kt` - `RecyclerView.Adapter` + `HabitClickListener`
 
 ---
 

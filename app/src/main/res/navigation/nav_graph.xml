@@ -22,10 +22,27 @@
         <action
             android:id="@+id/action_dashboardFragment_to_createHabitFragment"
             app:destination="@id/createHabitFragment" />
+        <action
+            android:id="@+id/action_dashboardFragment_to_editHabitFragment"
+            app:destination="@id/editHabitFragment" />
+        <action
+            android:id="@+id/action_dashboardFragment_to_loginFragment"
+            app:destination="@id/loginFragment"
+            app:popUpTo="@id/dashboardFragment"
+            app:popUpToInclusive="true" />
     </fragment>
 
     <fragment
         android:id="@+id/createHabitFragment"
         android:name="com.mchzainuri.anmp.view.CreateHabitFragment"
         android:label="Create New Habit" />
+
+    <fragment
+        android:id="@+id/editHabitFragment"
+        android:name="com.mchzainuri.anmp.view.EditHabitFragment"
+        android:label="Update Habit">
+        <argument
+            android:name="habitId"
+            app:argType="integer" />
+    </fragment>
 </navigation>
